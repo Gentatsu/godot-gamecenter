@@ -1,0 +1,9 @@
+; Game Center plugin by Onibaku (onibaku.co.uk). MIT with Attribution, see LICENSE.
+[configuration]
+entry_symbol = "godot_gamecenter_init"
+compatibility_minimum = "4.7"
+
+[libraries]
+ios.debug.arm64 = "bin/debug/GodotGameCenter.framework"
+ios.release.arm64 = "bin/release/GodotGameCenter.framework"
+macos = "bin/macos/GodotGameCenter.framework"

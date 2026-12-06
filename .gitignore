@@ -1,0 +1,8 @@
+build/
+godot-cpp/
+addons/godot-gamecenter/bin/
+example/.godot/
+*.os
+*.o
+.sconsign*.dblite
+.DS_Store
