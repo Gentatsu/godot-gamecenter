@@ -6,6 +6,8 @@ GODOT_CPP=${GODOT_CPP:-godot-cpp}
 GODOT_CPP_REV=8f5fd84de8d5f533c5f72bb438e9e5cb8b029137
 [ -d "$GODOT_CPP" ] || { git clone -q https://github.com/godotengine/godot-cpp "$GODOT_CPP"; git -C "$GODOT_CPP" checkout -q $GODOT_CPP_REV; }
 export GODOT_CPP
+# Keep the build machine's paths out of the binaries (__FILE__ in error messages).
+export CCC_OVERRIDE_OPTIONS="+-ffile-prefix-map=$PWD/= +-ffile-prefix-map=$(cd "$GODOT_CPP" && pwd)/=godot-cpp/"
 name=GodotGameCenter
 pack() { # platform kind out
   rm -rf "$3"
