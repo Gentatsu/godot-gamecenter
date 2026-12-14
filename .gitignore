@@ -6,3 +6,4 @@ example/.godot/
 *.o
 .sconsign*.dblite
 .DS_Store
+.store/
