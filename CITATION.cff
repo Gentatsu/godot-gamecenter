@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this plugin, please credit it as below."
+title: "Game Center for Godot"
+type: software
+authors:
+  - name: "Onibaku"
+    website: "https://onibaku.co.uk"
+repository-code: "https://github.com/Gentatsu/godot-gamecenter"
+url: "https://onibaku.co.uk"
+license: MIT
+version: 1.1.0
+date-released: 2026-12-14
+keywords:
+  - godot
+  - game-center
+  - gamekit
+  - ios
+  - gdextension

@@ -1,4 +1,4 @@
-; Game Center plugin by Onibaku (onibaku.co.uk). MIT with Attribution, see LICENSE.
+; Game Center plugin by Onibaku (onibaku.co.uk). MIT, see LICENSE.
 [configuration]
 entry_symbol = "godot_gamecenter_init"
 compatibility_minimum = "4.7"
