@@ -45,9 +45,21 @@ func on_game_over(score: int) -> void:
 | `show_leaderboard(board_id)` | Opens one leaderboard. |
 | `show_achievements()` | Opens the achievements list. |
 | `set_access_point(visible, corner = "top_left")` | Shows or hides Apple's Game Center badge: `top_left`, `top_right`, `bottom_left` or `bottom_right`. |
+| `fetch_identity_signature()` | Apple's identity-verification signature, so your server can prove who the player is; emits `identity_signature_fetched(identity, error)`. |
 | `credit() -> String` | A credit line for your credits screen (optional). |
 
 `error` is an empty string on success. Signals always arrive on the main thread.
+
+### Server sign-in
+
+`identity` holds `public_key_url`, `signature` and `salt` (both base64), `timestamp` (Apple's milliseconds, an int), `player_id` (the `teamPlayerID` Apple signed, same as `team_player_id`), `game_player_id` and `alias`. It's empty when `error` isn't. Send it to your server, which fetches the certificate at `public_key_url` (check it's on `apple.com`) and verifies the RSA-SHA256 `signature` over `player_id` + bundle ID + `timestamp` (8 bytes, big-endian) + `salt`. The signature is fresh for a few minutes, so fetch one per sign-in.
+
+```gdscript
+gc.identity_signature_fetched.connect(func(identity: Dictionary, error: String):
+	if error.is_empty():
+		$HTTPRequest.request(SERVER + "/session", ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(identity)))
+gc.fetch_identity_signature()
+```
 
 [example/](example) is a small project with a button for each call. Set your bundle ID and IDs, then export it to a device.
 

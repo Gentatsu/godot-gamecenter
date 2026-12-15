@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (2026-12-15)
+
+- New: `fetch_identity_signature`, Apple's identity-verification signature (base64 signature and salt, key URL, timestamp, team and game player IDs) for server sign-in.
+
 ## 1.1.0 (2026-12-14)
 
 - New: `load_player_score`, `load_achievements`, `reset_achievements`, `show_leaderboard`, `show_achievements` and `set_access_point`.

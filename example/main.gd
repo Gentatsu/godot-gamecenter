@@ -23,6 +23,8 @@ func _ready() -> void:
 	gc.achievement_reported.connect(func(id: String, error: String): status.text = "Achievement %s %s" % [id, error])
 	gc.achievements_loaded.connect(func(progress: Dictionary, error: String): status.text = "Progress: %s %s" % [progress, error])
 	gc.achievements_reset.connect(func(error: String): status.text = "Achievements reset %s" % error)
+	gc.identity_signature_fetched.connect(func(identity: Dictionary, error: String):
+		status.text = "Identity: %s %s" % [identity.keys(), error])
 	$Box/Score.pressed.connect(func(): gc.submit_score(BOARD, randi_range(1, 1000)))
 	$Box/Achievement.pressed.connect(func(): gc.report_achievement(ACHIEVEMENT, 100.0))
 	$Box/Dashboard.pressed.connect(func(): gc.show_dashboard())
@@ -32,6 +34,7 @@ func _ready() -> void:
 	_button("Load achievements", func(): gc.load_achievements())
 	_button("Reset achievements", func(): gc.reset_achievements())
 	_button("Toggle access point", _toggle_access_point)
+	_button("Identity signature", func(): gc.fetch_identity_signature())
 	gc.authenticate()
 
 

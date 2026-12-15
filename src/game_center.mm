@@ -74,6 +74,7 @@ protected:
 		ClassDB::bind_method(D_METHOD("show_leaderboard", "board_id"), &GodotGameCenter::show_leaderboard);
 		ClassDB::bind_method(D_METHOD("show_achievements"), &GodotGameCenter::show_achievements);
 		ClassDB::bind_method(D_METHOD("set_access_point", "visible", "corner"), &GodotGameCenter::set_access_point, DEFVAL("top_left"));
+		ClassDB::bind_method(D_METHOD("fetch_identity_signature"), &GodotGameCenter::fetch_identity_signature);
 		ClassDB::bind_method(D_METHOD("credit"), &GodotGameCenter::credit);
 		ADD_SIGNAL(MethodInfo("authenticated", PropertyInfo(Variant::BOOL, "success"), PropertyInfo(Variant::STRING, "alias"), PropertyInfo(Variant::STRING, "error")));
 		ADD_SIGNAL(MethodInfo("score_submitted", PropertyInfo(Variant::STRING, "board_id"), PropertyInfo(Variant::STRING, "error")));
@@ -81,6 +82,7 @@ protected:
 		ADD_SIGNAL(MethodInfo("achievement_reported", PropertyInfo(Variant::STRING, "achievement_id"), PropertyInfo(Variant::STRING, "error")));
 		ADD_SIGNAL(MethodInfo("achievements_loaded", PropertyInfo(Variant::DICTIONARY, "progress"), PropertyInfo(Variant::STRING, "error")));
 		ADD_SIGNAL(MethodInfo("achievements_reset", PropertyInfo(Variant::STRING, "error")));
+		ADD_SIGNAL(MethodInfo("identity_signature_fetched", PropertyInfo(Variant::DICTIONARY, "identity"), PropertyInfo(Variant::STRING, "error")));
 	}
 
 public:
@@ -179,6 +181,29 @@ public:
 		else if (corner == "bottom_right") ap.location = GKAccessPointLocationBottomTrailing;
 		else ap.location = GKAccessPointLocationTopLeading;
 		ap.active = visible;
+	}
+
+	// Apple's identity-verification signature, for a server to prove who the player is. Emits
+	// identity_signature_fetched({public_key_url, signature, salt, timestamp, player_id, team_player_id, game_player_id, alias}, error);
+	// signature and salt are base64, timestamp is Apple's milliseconds, player_id is the teamPlayerID Apple signed.
+	void fetch_identity_signature() {
+		if (!is_authenticated()) return emit_main("identity_signature_fetched", Array::make(Dictionary(), "not authenticated"));
+		GKLocalPlayer *lp = GKLocalPlayer.localPlayer;
+		[lp fetchItemsForIdentityVerificationSignature:^(NSURL *url, NSData *signature, NSData *salt, uint64_t timestamp, NSError *error) {
+			if (error || !url || !signature || !salt) {
+				return emit_main("identity_signature_fetched", Array::make(Dictionary(), error ? err(error) : String("no signature")));
+			}
+			Dictionary out;
+			out["public_key_url"] = gd(url.absoluteString);
+			out["signature"] = gd([signature base64EncodedStringWithOptions:0]);
+			out["salt"] = gd([salt base64EncodedStringWithOptions:0]);
+			out["timestamp"] = (int64_t)timestamp;
+			out["player_id"] = gd(lp.teamPlayerID);
+			out["team_player_id"] = gd(lp.teamPlayerID);
+			out["game_player_id"] = gd(lp.gamePlayerID);
+			out["alias"] = gd(lp.alias);
+			emit_main("identity_signature_fetched", Array::make(out, String()));
+		}];
 	}
 
 	String credit() { return "Game Center plugin by Onibaku (onibaku.co.uk)"; }
